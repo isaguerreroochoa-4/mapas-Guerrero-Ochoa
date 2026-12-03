@@ -64,6 +64,22 @@ def main() -> None:
     puntos = gpd.GeoSeries(gpd.points_from_xy(con_coord["lon"], con_coord["lat"]), crs="EPSG:4326")
     fuera = int((~puntos.within(peru)).sum())
 
+    mapa = crear_mapa(con_coord)
+
+    SALIDA.parent.mkdir(exist_ok=True)
+    mapa.save(SALIDA)
+
+    print(f"Filas en el CSV:        {len(df)}")
+    print(f"Puntos en el mapa:      {len(con_coord)}")
+    print(f"Filas excluidas:        {len(excluidas)}")
+    print(f"Comprobación:           {len(df)} = {len(con_coord)} + {len(excluidas)}")
+    print(f"Puntos fuera del Perú:  {fuera}")
+    print(f"Ubicaciones distintas:  {con_coord[['lat', 'lon']].drop_duplicates().shape[0]}")
+    print(f"Guardado en:            {SALIDA}")
+
+
+def crear_mapa(con_coord: pd.DataFrame) -> folium.Map:
+    """Mapa folium con un punto por compromiso (también lo usa el tablero)."""
     mapa = folium.Map(location=[-9.2, -75.0], zoom_start=5, tiles="OpenStreetMap")
     grupo = MarkerCluster(name="Compromisos").add_to(mapa)
 
@@ -84,17 +100,7 @@ def main() -> None:
       <span style="color:#d9541e">&#9679;</span> Actividad
     </div>"""
     mapa.get_root().html.add_child(folium.Element(leyenda))
-
-    SALIDA.parent.mkdir(exist_ok=True)
-    mapa.save(SALIDA)
-
-    print(f"Filas en el CSV:        {len(df)}")
-    print(f"Puntos en el mapa:      {len(con_coord)}")
-    print(f"Filas excluidas:        {len(excluidas)}")
-    print(f"Comprobación:           {len(df)} = {len(con_coord)} + {len(excluidas)}")
-    print(f"Puntos fuera del Perú:  {fuera}")
-    print(f"Ubicaciones distintas:  {con_coord[['lat', 'lon']].drop_duplicates().shape[0]}")
-    print(f"Guardado en:            {SALIDA}")
+    return mapa
 
 
 if __name__ == "__main__":

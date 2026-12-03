@@ -38,7 +38,11 @@ def clave(nombre: str) -> str:
     return sin_tildes.upper().replace(" ", "")
 
 
-def main() -> None:
+def departamentos_con_conteo() -> tuple[gpd.GeoDataFrame, gpd.GeoDataFrame, pd.DataFrame]:
+    """Devuelve (25 departamentos con su n.º de compromisos, polígonos originales de GADM, CSV).
+
+    También la usa el tablero. Detiene el programa si la unión no cuadra.
+    """
     df = pd.read_csv(CSV, encoding="latin-1", sep=";")
     conteo = df.groupby(df["REGIÓN"].map(clave)).size().rename("compromisos").reset_index()
     conteo.columns = ["clave", "compromisos"]
@@ -57,6 +61,12 @@ def main() -> None:
     total = int(mapa["compromisos"].sum())
     assert total == len(df), f"la suma por departamento ({total}) no coincide con las filas ({len(df)})"
     assert int(mapa["compromisos"].max()) <= CORTES[-1], "hay valores por encima del último corte"
+    return mapa, gadm, df
+
+
+def main() -> None:
+    mapa, gadm, df = departamentos_con_conteo()
+    total = int(mapa["compromisos"].sum())
 
     # Proyección UTM 18S para que el Perú no se vea deformado
     mapa = mapa.to_crs("EPSG:32718")

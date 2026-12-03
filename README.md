@@ -17,7 +17,11 @@ python -m venv .venv
 .venv\Scripts\python.exe scripts\mapa1_puntos.py
 .venv\Scripts\python.exe scripts\mapa2_coropleta.py
 .venv\Scripts\python.exe scripts\mapa3_raster.py
+.venv\Scripts\python.exe scripts\tablero.py
 ```
+
+El tablero queda en `index.html` (raíz del repositorio): cuatro cifras clave y los cuatro mapas interactivos en un
+solo archivo. Necesita internet para cargar el fondo de OpenStreetMap y las librerías de los mapas.
 
 ## Datos
 
