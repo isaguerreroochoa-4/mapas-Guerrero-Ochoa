@@ -1,0 +1,16 @@
+# Datos (no se versionan)
+datos/
+
+# Entorno de Python
+.venv/
+venv/
+env/
+ENV/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
+desktop.ini
