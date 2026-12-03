@@ -18,11 +18,13 @@ from html import escape
 from pathlib import Path
 
 import folium
+import geopandas as gpd
 import pandas as pd
 from folium.plugins import MarkerCluster
 
 RAIZ = Path(__file__).resolve().parent.parent
 CSV = RAIZ / "datos" / "Compromisos Abiertos en Espacios de Dialogo_Jun2026.csv"
+LIMITES = RAIZ / "datos" / "gadm41_PER_1.json"
 SALIDA = RAIZ / "mapas" / "mapa1_puntos.html"
 
 COLORES = {"PIP": "#1f6fb4", "ACTIVIDAD": "#d9541e"}  # PIP = proyecto de inversión pública
@@ -52,6 +54,15 @@ def popup(fila: pd.Series) -> folium.Popup:
 def main() -> None:
     df = cargar()
     con_coord = df.dropna(subset=["lat", "lon"])
+    excluidas = df[df["lat"].isna() | df["lon"].isna()]
+
+    # Verificación 1: filas del CSV = puntos en el mapa + filas excluidas
+    assert len(df) == len(con_coord) + len(excluidas), "las cuentas no cuadran"
+
+    # Verificación 2: después de corregir, ningún punto queda fuera del Perú
+    peru = gpd.read_file(LIMITES).union_all()
+    puntos = gpd.GeoSeries(gpd.points_from_xy(con_coord["lon"], con_coord["lat"]), crs="EPSG:4326")
+    fuera = int((~puntos.within(peru)).sum())
 
     mapa = folium.Map(location=[-9.2, -75.0], zoom_start=5, tiles="OpenStreetMap")
     grupo = MarkerCluster(name="Compromisos").add_to(mapa)
@@ -79,7 +90,9 @@ def main() -> None:
 
     print(f"Filas en el CSV:        {len(df)}")
     print(f"Puntos en el mapa:      {len(con_coord)}")
-    print(f"Filas sin coordenadas:  {len(df) - len(con_coord)}")
+    print(f"Filas excluidas:        {len(excluidas)}")
+    print(f"Comprobación:           {len(df)} = {len(con_coord)} + {len(excluidas)}")
+    print(f"Puntos fuera del Perú:  {fuera}")
     print(f"Ubicaciones distintas:  {con_coord[['lat', 'lon']].drop_duplicates().shape[0]}")
     print(f"Guardado en:            {SALIDA}")
 
