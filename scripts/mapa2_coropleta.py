@@ -7,8 +7,9 @@ Salida:  mapas/mapa2_coropleta.png (200 ppp)
 Los compromisos se cuentan por la columna REGIÓN del CSV y se unen a GADM por
 nombre. Los nombres no coinciden tal cual ("SAN MARTIN" vs "SanMartín",
 "ÁNCASH" vs "Ancash"), así que se comparan en mayúsculas, sin tildes y sin
-espacios. GADM separa Lima en dos polígonos ("Lima" y "LimaProvince"); se
-dejan como vienen.
+espacios. GADM separa Lima en dos polígonos ("Lima" y "LimaProvince", ambos con
+código CC_1 = 15); se fusionan en uno solo para que el mapa tenga los 25
+departamentos del Perú (24 + Callao).
 """
 
 import unicodedata
@@ -42,7 +43,11 @@ def main() -> None:
     conteo = df.groupby(df["REGIÓN"].map(clave)).size().rename("compromisos").reset_index()
     conteo.columns = ["clave", "compromisos"]
 
-    deptos = gpd.read_file(LIMITES)[["NAME_1", "geometry"]]
+    gadm = gpd.read_file(LIMITES)[["CC_1", "NAME_1", "geometry"]]
+    # Fusionar Lima Región y Lima Provincia (mismo código de departamento, CC_1 = 15)
+    deptos = gadm.dissolve(by="CC_1", aggfunc="first").reset_index()
+    deptos.loc[deptos["CC_1"] == "15", "NAME_1"] = "Lima"
+    assert len(gadm) == 26 and len(deptos) == 25, f"se esperaban 26 -> 25 polígonos, hay {len(gadm)} -> {len(deptos)}"
     deptos["clave"] = deptos["NAME_1"].map(clave)
     mapa = deptos.merge(conteo, on="clave", how="left")
 
@@ -87,7 +92,8 @@ def main() -> None:
     con_datos = mapa["compromisos"].notna().sum()
     print(f"Filas en el CSV:                 {len(df)}")
     print(f"Suma de compromisos en el mapa:  {total}")
-    print(f"Polígonos de GADM nivel 1:       {len(mapa)}")
+    print(f"Polígonos de GADM nivel 1:       {len(gadm)}")
+    print(f"Departamentos en el mapa:        {len(mapa)}  (Lima Región + Lima Provincia fusionadas)")
     print(f"  con compromisos:               {con_datos}")
     print(f"  sin datos (gris):              {len(mapa) - con_datos}  -> {', '.join(sorted(mapa.loc[mapa['compromisos'].isna(), 'NAME_1']))}")
     print(f"Guardado en:                     {SALIDA}")

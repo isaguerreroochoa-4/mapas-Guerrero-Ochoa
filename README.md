@@ -51,3 +51,20 @@ Las correcciones se aplican en `scripts/mapa1_puntos.py`; el CSV original en `da
 
 - Filas del CSV = puntos en el mapa + filas excluidas → 506 = 506 + 0
 - Puntos fuera del Perú (contra el contorno de GADM) → 0
+
+### Unión de compromisos con departamentos (mapa 2)
+
+Los compromisos se cuentan por la columna `REGIÓN` del CSV y se unen a GADM nivel 1 por nombre.
+
+- **Nombres normalizados:** los nombres no coinciden tal cual (`SAN MARTIN` vs `SanMartín`, `LA LIBERTAD` vs `LaLibertad`,
+  `ÁNCASH` vs `Ancash`). Se comparan en mayúsculas, sin tildes y sin espacios. Sin esto, la unión directa no encuentra
+  ninguna pareja, y pasando solo a mayúscula inicial se pierden 3 regiones y 42 compromisos sin aviso.
+- **Lima fusionada:** GADM trae 26 polígonos porque separa Lima en "Lima" (región) y "LimaProvince". Ambos tienen el
+  mismo código de departamento (`CC_1 = 15`), así que **se fusionan en uno solo** y el mapa queda con los 25
+  departamentos del Perú (24 + Callao). Ninguno de los dos tenía compromisos.
+
+**Verificación** (la imprime el script):
+
+- Compromisos en el CSV = compromisos en el mapa → 506 = 506
+- Regiones del CSV sin pareja en GADM → 0 de 16
+- Polígonos de GADM → 26; departamentos en el mapa → 25 (16 con compromisos, 9 en gris)
