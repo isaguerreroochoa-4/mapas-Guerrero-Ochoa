@@ -15,6 +15,8 @@ python -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 .venv\Scripts\python.exe scripts\descargar_datos.py
 .venv\Scripts\python.exe scripts\mapa1_puntos.py
+.venv\Scripts\python.exe scripts\mapa2_coropleta.py
+.venv\Scripts\python.exe scripts\mapa3_raster.py
 ```
 
 ## Datos
@@ -68,3 +70,26 @@ Los compromisos se cuentan por la columna `REGIÓN` del CSV y se unen a GADM niv
 - Compromisos en el CSV = compromisos en el mapa → 506 = 506
 - Regiones del CSV sin pareja en GADM → 0 de 16
 - Polígonos de GADM → 26; departamentos en el mapa → 25 (16 con compromisos, 9 en gris)
+
+### Población por distrito en Loreto (mapa 3)
+
+- **Recorte:** los dos rasters de WorldPop se recortan al contorno de Loreto (GADM nivel 1). Los recortes quedan en
+  `datos/loreto_ppp_2000.tif` y `datos/loreto_ppp_2020.tif` (no se versionan).
+- **Población por distrito:** suma de las celdas de 1 km de cada distrito (`rasterstats`). Cada celda cuenta para el
+  distrito donde cae su centro, así que ninguna se cuenta dos veces.
+- **Área y densidad:** el área se mide en una proyección de áreas iguales (Albers para Sudamérica, `ESRI:102033`), no
+  en grados. Densidad = habitantes / km².
+- **Distritos de GADM:** GADM 4.1 trae **47 distritos en 6 provincias** para Loreto. La división oficial actual tiene
+  53 distritos en 8 provincias: faltan Datem del Marañón (2005) y Putumayo (2014), cuyos distritos aparecen dentro de
+  Alto Amazonas y Maynas. Se trabaja con los 47 de GADM.
+- **Morona (Alto Amazonas):** pasa de ~2 600 a ~33 500 habitantes (+1 180 %), sin ninguna celda densa: la población
+  aparece repartida por todo el distrito. Parece un efecto del modelo de WorldPop, no un crecimiento real. **Se deja
+  tal cual** y se señala aquí; conviene no citarlo como dato.
+- **WorldPop sin ajuste ONU:** los totales tienden a sobreestimar la población (a nivel nacional da ~35.9 millones en
+  2020 frente a ~33 millones oficiales). Sirve para comparar distritos y ver cambios, no para citar cifras exactas.
+
+**Verificación** (la imprime el script):
+
+- Suma de los 47 distritos vs. celdas dentro de Loreto → 2000: 779 349 vs. 779 542; 2020: 1 171 326 vs. 1 171 510
+  (diferencia −0,02 %, por pequeños huecos entre los polígonos de distritos de GADM)
+- Distritos con población calculada → 47 de 47; distritos con clase en el mapa → 47 de 47
